@@ -491,6 +491,10 @@ jobs:
           if ! python3 scripts/build_new_wheels.py data/changes.json data/coverage.json _site; then
             echo "::warning::build_new_wheels failed, so the New wheels page and feeds aren't published this time"
           fi
+          # The no-wheels list (#382), from this scan's data/coverage.json (no network). Unguarded, like the
+          # Failed building wheel? hub: the home page and every listed package's page link to it, so if it
+          # can't be built the deploy stops rather than publish those links dead.
+          python3 scripts/build_no_wheels.py data/coverage.json _site
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site
