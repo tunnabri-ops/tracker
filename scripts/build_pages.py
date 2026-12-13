@@ -27,6 +27,7 @@ if __package__:  # imported as scripts.build_pages (the tests)
         build_gap_index,
         build_lab,
         build_lookup,
+        build_no_wheels,
         check_notes,
         install_results,
         pyodide_locks,
@@ -38,6 +39,7 @@ else:  # run as python scripts/build_pages.py
     import build_gap_index
     import build_lab
     import build_lookup
+    import build_no_wheels
     import check_notes
     import install_results
     import pyodide_locks
@@ -1003,15 +1005,11 @@ def page(
         and valid_issues_url(issues_url)
     ):
         ask = f'\n      <p class="sub" style="margin:12px 0 0">No wheel for your platform? Ask the maintainers: <a href="{e(issues_url)}">{e(issues_url)}</a></p>'
-    if (
-        not package.get("error")
-        and "wheel" not in package.get("results", [])
-        and "unknown" not in package.get("results", [])
-    ):
+    if build_no_wheels.listed(package):
         # Listed on the no-wheels page (#382), which build_no_wheels.py rebuilds from the same scan.
         ask += (
-            '\n      <p class="sub" style="margin:12px 0 0">It ships no wheel at all: '
-            '<a href="../../no-wheels/">popular packages that ship no wheel</a>.</p>'
+            '\n      <p class="sub" style="margin:12px 0 0">It ships no wheel for any Python the tracker checks: '
+            '<a href="../../no-wheels/">popular packages with no wheel</a>.</p>'
         )
     shown = check_notes.current(notes or [], package, targets)
     notes_section = notes_html(
