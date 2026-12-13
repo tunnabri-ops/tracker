@@ -1003,6 +1003,16 @@ def page(
         and valid_issues_url(issues_url)
     ):
         ask = f'\n      <p class="sub" style="margin:12px 0 0">No wheel for your platform? Ask the maintainers: <a href="{e(issues_url)}">{e(issues_url)}</a></p>'
+    if (
+        not package.get("error")
+        and "wheel" not in package.get("results", [])
+        and "unknown" not in package.get("results", [])
+    ):
+        # Listed on the no-wheels page (#382), which build_no_wheels.py rebuilds from the same scan.
+        ask += (
+            '\n      <p class="sub" style="margin:12px 0 0">It ships no wheel at all: '
+            '<a href="../../no-wheels/">popular packages that ship no wheel</a>.</p>'
+        )
     shown = check_notes.current(notes or [], package, targets)
     notes_section = notes_html(
         shown, canonical(name), gap_platforms(package, targets), str(scan["generated"])[:10], note_file
