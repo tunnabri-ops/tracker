@@ -476,3 +476,13 @@ def test_the_workflow_refreshes_commits_and_publishes_it():
     assert built < step.index("scripts/build_install_builds.py") and built < step.index("scripts/build_platform_pages.py")
     assert step.index("scripts/build_pages.py") < built
     assert "::warning::build_lockdown_page failed" in step
+
+
+def test_page_names_the_sdist_only_reason():
+    data, _, _ = collect()
+    way = data["projects"][1]["split"][0]["way_out"][0]
+    way.update(kind="none", version=None, reason="sdist_only")
+    out = build_lockdown_page.page(data)
+    assert "no fix (publishes only its sdist: no wheel for any Python)" in out
+    way["reason"] = "some_future_reason"
+    assert "no fix (none known)" in build_lockdown_page.page(data)
