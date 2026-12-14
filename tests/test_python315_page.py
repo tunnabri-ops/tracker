@@ -1566,3 +1566,41 @@ def test_python314t_committed_snapshot_and_preview_card():
 
     found = share_cards.cards(*FIXED, python314t=snapshot)
     assert found["python-3.14t"] == page_mod.card(data)
+
+
+def test_314t_meta_does_not_claim_official_docker_images():
+    data = sample()
+    assert "official python:3.15 images" in page_mod._meta(data)
+    data["python"] = "3.14t"
+    meta = page_mod._meta(data)
+    assert "python:3.14t images" not in meta
+    assert "Ubuntu 24.04, Debian 13)" in meta
+
+
+def test_release_status_passes_the_page_python_to_upstream_links():
+    row = {"entries": [({"repo": "pin/pandas", "install": "pip install -r requirements.txt"}, blocker("pandas", "2.3.3", fixed_in="3.1.2"))]}
+    # A fixed_in blocker gets no upstream link either way; use a
+    # Requires-Python blocker without a fix to exercise the link.
+    row["entries"][0][1].pop("fixed_in")
+    row["entries"][0][1]["requires_python"] = "<3.15"
+    page_mod.REPOS = {"pandas": "pandas-dev/pandas"}
+    try:
+        assert "ask upstream" in page_mod._release_status(row, "3.15")
+        assert "ask upstream" not in page_mod._release_status(row, "3.14t")
+    finally:
+        page_mod.REPOS = {}
+
+
+def test_314t_method_counts_come_from_the_data():
+    data = sample()
+    data["python"] = "3.14t"
+    for project in data["projects"]:
+        project["py314t"] = project.pop("py315")
+    out = page_mod.page(data)
+    # sample(): 6 counted projects (5 pinned, 1 from repo files),
+    # 2 not counted; no hard-coded 115/91/24/191.
+    assert "counts 6 projects rechecked" in out
+    assert "5 pinned PyPI installations and 1 repository dependency files" in out
+    assert "other 2 original candidates are not counted" in out
+    assert "115 projects" not in out
+    assert "scripts/collect_python314t.py" in out
