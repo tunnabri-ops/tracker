@@ -735,7 +735,7 @@ def _release_status(row: dict, python: str = "3.15") -> str:
         else:
             why = f"No release allows Python {e(python)} yet (Requires-Python {e(b['requires_python'])})"
         if why not in reasons:
-            reasons.append(why + _upstream(b))
+            reasons.append(why + _upstream(b, python))
     return "<br>".join(reasons)
 
 
@@ -1024,9 +1024,11 @@ def _gap_paragraph(data: dict) -> str:
 
 def _meta(data: dict) -> str:
     e = html.escape
+    # There are no official python:3.14t Docker images, so only name the
+    # official images for a regular Python release (#378).
+    images = "" if data["python"].endswith("t") else f" and the official python:{e(data['python'])} images"
     targets = (
-        f"Linux x86_64 with glibc {e(data['glibc'])} or newer (Ubuntu 24.04, Debian 13 and the official "
-        f"python:{e(data['python'])} images), "
+        f"Linux x86_64 with glibc {e(data['glibc'])} or newer (Ubuntu 24.04, Debian 13{images}), "
         f"macOS {e(data['macos'])} on Apple silicon and Windows x86_64"
     )
     return (
@@ -1185,13 +1187,19 @@ def page(data: dict, preview: dict | None = None, pages: frozenset[str] = frozen
             1,
         )
 
+        counted = data["projects"]
+        from_repo_files = sum(
+            p["install"].startswith(("pip install -", "pip install .")) for p in counted
+        )
         method = (
             '<section aria-labelledby="method">'
             '<h2 id="method">How this was checked</h2>'
-            '<p>This is a recheck of 115 projects from the earlier '
-            'Python 3.15 projects snapshot: 91 pinned PyPI installations '
-            'and 24 repository dependency files. The other 191 original '
-            'candidates were not re-evaluated.</p>'
+            f'<p>This page counts {len(counted):,} projects rechecked from '
+            'the earlier Python 3.15 projects snapshot: '
+            f'{len(counted) - from_repo_files:,} pinned PyPI installations '
+            f'and {from_repo_files:,} repository dependency files. The '
+            f'other {len(data.get("not_counted", [])):,} original '
+            'candidates are not counted here.</p>'
             '<p>Wheel-only dependency resolution used uv with '
             '<code>--no-build</code> and <code>--python-platform</code> '
             'on Linux x86_64, macOS ARM64 and Windows x86_64. '
@@ -1201,8 +1209,6 @@ def page(data: dict, preview: dict | None = None, pages: frozenset[str] = frozen
             'and the threaded interpreter as cp314t.</p>'
             f'<p>{n["projects"]:,} projects resolved from wheels on '
             'regular 3.14 on at least one target. '
-            f'{115 - n["projects"]:,} did not resolve on any regular '
-            '3.14 target and were excluded. '
             f'{n["blocked"]:,} counted projects were blocked on 3.14t, '
             'across '
             f'{sum(v is False for p in data["projects"] for v in p["py314t"].values()):,} '
@@ -1217,6 +1223,15 @@ def page(data: dict, preview: dict | None = None, pages: frozenset[str] = frozen
             'further dependencies may be hidden behind them, and '
             'an available newer wheel does not guarantee that the '
             'entire project can resolve with its current pins.</p>'
+            '<p>A pinned spec can be rechecked with the committed '
+            'collector, one spec at a time: '
+            '<code>python3 scripts/collect_python314t.py '
+            "--spec 'NAME==VERSION' --regular /path/to/python3.14 "
+            '--threaded /path/to/python3.14t '
+            '--out /tmp/wheelgap-314t/NAME</code>. '
+            'Projects read from repository dependency files, and the '
+            'snapshot assembly itself, are not yet rerun from committed '
+            'code.</p>'
             f'<p>Source: <a href="{ROOT}data/python-3.14t-projects.json">'
             'Python 3.14t snapshot</a>.</p>'
             '</section>'
