@@ -1187,7 +1187,7 @@ def page(data: dict, preview: dict | None = None, pages: frozenset[str] = frozen
             1,
         )
 
-counted = data["projects"]
+        counted = data["projects"]
         from_repo_files = sum(
             p["install"].startswith(("pip install -", "pip install .")) for p in counted
         )
