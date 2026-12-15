@@ -617,6 +617,76 @@
    "workflow_note": null
   },
   {
+   "key": "meirkriheli/python-bidi#55",
+   "target": "win_arm64",
+   "repo": "MeirKriheli/python-bidi",
+   "pr": 55,
+   "sha": "6aa2ef653b2809fca6eadbd5e8a7ec36a24731e5",
+   "dir": ".",
+   "run_id": 49492563077,
+   "run_url": "https://github.com/wheelgap/tracker/actions/runs/49492563077",
+   "date": "2026-12-15T07:56:35Z",
+   "outcome": "built",
+   "arm64_wheels": 2,
+   "tests_ran": false,
+   "tests_passed": false,
+   "seconds": 28,
+   "builder": "maturin",
+   "maturin": "1.16.0",
+   "rustc": "1.99.0",
+   "skipped_args": [],
+   "tests_note": null,
+   "workflow_args_applied": [
+    "--release"
+   ],
+   "workflow_inputs_unused": [
+    "sccache",
+    "target"
+   ],
+   "tests_summary": null,
+   "note": null,
+   "harness": 2,
+   "workflow_job": "CI.yml:windows",
+   "workflow_env_applied": [],
+   "skipped_env": [],
+   "workflow_note": null
+  },
+  {
+   "key": "messense/typst-py#194",
+   "target": "win_arm64",
+   "repo": "messense/typst-py",
+   "pr": 194,
+   "sha": "64529b4b3d663210936acc20913ed96a50727ce6",
+   "dir": ".",
+   "run_id": 49492642066,
+   "run_url": "https://github.com/wheelgap/tracker/actions/runs/49492642066",
+   "date": "2026-12-15T07:57:07Z",
+   "outcome": "built",
+   "arm64_wheels": 1,
+   "tests_ran": false,
+   "tests_passed": false,
+   "seconds": 381,
+   "builder": "maturin",
+   "maturin": "1.16.0",
+   "rustc": "1.99.0",
+   "skipped_args": [],
+   "tests_note": null,
+   "workflow_args_applied": [
+    "--release"
+   ],
+   "workflow_inputs_unused": [
+    "sccache",
+    "target"
+   ],
+   "tests_summary": null,
+   "note": null,
+   "harness": 2,
+   "workflow_job": "CI.yml:windows",
+   "workflow_env_applied": [],
+   "skipped_env": [],
+   "workflow_note": null
+  },
+  {
    "key": "mymarilyn/clickhouse-driver#521",
    "target": "win_arm64",
    "repo": "mymarilyn/clickhouse-driver",
