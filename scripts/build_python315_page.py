@@ -1207,8 +1207,9 @@ def page(data: dict, preview: dict | None = None, pages: frozenset[str] = frozen
             'were selected using explicit interpreter paths. '
             'The regular interpreter was verified as GIL-enabled '
             'and the threaded interpreter as cp314t.</p>'
-            f'<p>{n["projects"]:,} projects resolved from wheels on '
-            'regular 3.14 on at least one target. '
+            '<p>Each counted project resolved from wheels on regular '
+            '3.14 on at least one target; the rechecked ones that '
+            "didn't are in the not-counted list. "
             f'{n["blocked"]:,} counted projects were blocked on 3.14t, '
             'across '
             f'{sum(v is False for p in data["projects"] for v in p["py314t"].values()):,} '
