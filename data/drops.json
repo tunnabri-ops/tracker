@@ -3,6 +3,90 @@
  "wheelgap": "0.19.0",
  "drops": [
   {
+   "date": "2026-12-15",
+   "name": "caio",
+   "from": "0.12.10",
+   "version": "1.0.0",
+   "target": "3.13 macos-x86_64"
+  },
+  {
+   "date": "2026-12-15",
+   "name": "caio",
+   "from": "0.12.10",
+   "version": "1.0.0",
+   "target": "3.13 win-arm64"
+  },
+  {
+   "date": "2026-12-15",
+   "name": "caio",
+   "from": "0.12.10",
+   "version": "1.0.0",
+   "target": "3.13 pyodide"
+  },
+  {
+   "date": "2026-12-15",
+   "name": "caio",
+   "from": "0.12.10",
+   "version": "1.0.0",
+   "target": "3.14 macos-x86_64"
+  },
+  {
+   "date": "2026-12-15",
+   "name": "caio",
+   "from": "0.12.10",
+   "version": "1.0.0",
+   "target": "3.14 win-arm64"
+  },
+  {
+   "date": "2026-12-15",
+   "name": "caio",
+   "from": "0.12.10",
+   "version": "1.0.0",
+   "target": "3.14 pyodide"
+  },
+  {
+   "date": "2026-12-15",
+   "name": "caio",
+   "from": "0.12.10",
+   "version": "1.0.0",
+   "target": "3.14t macos-x86_64"
+  },
+  {
+   "date": "2026-12-15",
+   "name": "caio",
+   "from": "0.12.10",
+   "version": "1.0.0",
+   "target": "3.14t win-arm64"
+  },
+  {
+   "date": "2026-12-15",
+   "name": "caio",
+   "from": "0.12.10",
+   "version": "1.0.0",
+   "target": "3.15 macos-x86_64"
+  },
+  {
+   "date": "2026-12-15",
+   "name": "caio",
+   "from": "0.12.10",
+   "version": "1.0.0",
+   "target": "3.15 win-arm64"
+  },
+  {
+   "date": "2026-12-15",
+   "name": "caio",
+   "from": "0.12.10",
+   "version": "1.0.0",
+   "target": "3.15t macos-x86_64"
+  },
+  {
+   "date": "2026-12-15",
+   "name": "caio",
+   "from": "0.12.10",
+   "version": "1.0.0",
+   "target": "3.15t win-arm64"
+  },
+  {
    "date": "2026-12-11",
    "name": "tree-sitter-language-pack",
    "from": "2.0.0",
@@ -437,26 +521,5 @@
    "target": "3.15 win-arm64"
   }
  ],
- "waiting": [
-  {
-   "name": "caio",
-   "from": "0.12.10",
-   "version": "1.0.0",
-   "targets": [
-    "3.13 macos-x86_64",
-    "3.13 win-arm64",
-    "3.13 pyodide",
-    "3.14 macos-x86_64",
-    "3.14 win-arm64",
-    "3.14 pyodide",
-    "3.14t macos-x86_64",
-    "3.14t win-arm64",
-    "3.15 macos-x86_64",
-    "3.15 win-arm64",
-    "3.15t macos-x86_64",
-    "3.15t win-arm64"
-   ],
-   "since": "2026-12-14T19:29:17+00:00"
-  }
- ]
+ "waiting": []
 }
