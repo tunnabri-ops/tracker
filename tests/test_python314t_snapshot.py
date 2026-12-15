@@ -86,7 +86,8 @@ def test_verified_newer_wheels_and_page_methodology():
     assert ("tokenizers", "0.21.4", "0.23.3") in fixes
 
     html = page.page(data)
-    assert "112 projects resolved from wheels" in html
+    assert "counts 112 projects rechecked" in html
+    assert "Each counted project resolved from wheels" in html
     assert "52 counted projects were blocked" in html
     assert "139 project/platform comparisons" in html
     assert "No project-level 3.14t-only blocker was found" not in html
