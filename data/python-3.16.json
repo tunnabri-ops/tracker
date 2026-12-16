@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-15",
+ "generated": "2026-12-16",
  "python": "3.16",
  "wheelgap": "0.19.0",
  "top": 100,
@@ -453,14 +453,14 @@
    "name": "tokenizers",
    "version": "1.0.0",
    "results": {
-    "linux-x86_64": "none",
+    "linux-x86_64": "abi3",
     "linux-aarch64": "abi3",
-    "musl-x86_64": "none",
-    "musl-aarch64": "none",
+    "musl-x86_64": "abi3",
+    "musl-aarch64": "abi3",
     "macos-arm64": "abi3",
     "macos-x86_64": "abi3",
-    "win-amd64": "none",
-    "win-arm64": "none"
+    "win-amd64": "abi3",
+    "win-arm64": "abi3"
    },
    "uploaded": null
   },
@@ -499,7 +499,7 @@
   {
    "rank": 169,
    "name": "uv",
-   "version": "0.13.15",
+   "version": "0.13.16",
    "results": {
     "linux-x86_64": "any",
     "linux-aarch64": "any",
@@ -1043,7 +1043,7 @@
   {
    "rank": 372,
    "name": "hypothesis",
-   "version": "6.175.0",
+   "version": "6.177.0",
    "results": {
     "linux-x86_64": "abi3",
     "linux-aarch64": "abi3",
