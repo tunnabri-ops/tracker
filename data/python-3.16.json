@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-17",
+ "generated": "2026-12-18",
  "python": "3.16",
  "wheelgap": "0.19.0",
  "top": 100,
@@ -179,7 +179,7 @@
   {
    "rank": 80,
    "name": "ruff",
-   "version": "0.17.7",
+   "version": "0.17.8",
    "results": {
     "linux-x86_64": "any",
     "linux-aarch64": "any",
@@ -211,7 +211,7 @@
   {
    "rank": 84,
    "name": "jiter",
-   "version": "0.20.1",
+   "version": "0.21.0",
    "results": {
     "linux-x86_64": "none",
     "linux-aarch64": "none",
@@ -499,7 +499,7 @@
   {
    "rank": 169,
    "name": "uv",
-   "version": "0.13.17",
+   "version": "0.14.0",
    "results": {
     "linux-x86_64": "any",
     "linux-aarch64": "any",
@@ -563,7 +563,7 @@
   {
    "rank": 181,
    "name": "pymupdf",
-   "version": "2.2",
+   "version": "2.3",
    "results": {
     "linux-x86_64": "abi3",
     "linux-aarch64": "abi3",
@@ -572,7 +572,7 @@
     "macos-arm64": "abi3",
     "macos-x86_64": "none",
     "win-amd64": "abi3",
-    "win-arm64": "none"
+    "win-arm64": "abi3"
    },
    "uploaded": null
   },
@@ -723,7 +723,7 @@
   {
    "rank": 242,
    "name": "rapidfuzz",
-   "version": "3.14.7",
+   "version": "4.0.1",
    "results": {
     "linux-x86_64": "none",
     "linux-aarch64": "none",
@@ -867,7 +867,7 @@
   {
    "rank": 294,
    "name": "litellm",
-   "version": "1.114.0",
+   "version": "1.114.1",
    "results": {
     "linux-x86_64": "abi3",
     "linux-aarch64": "abi3",
@@ -1203,7 +1203,7 @@
   {
    "rank": 432,
    "name": "torch",
-   "version": "2.15.0",
+   "version": "2.16.0",
    "results": {
     "linux-x86_64": "none",
     "linux-aarch64": "none",
@@ -1267,7 +1267,7 @@
   {
    "rank": 457,
    "name": "ty",
-   "version": "1.4.0",
+   "version": "1.5.0",
    "results": {
     "linux-x86_64": "any",
     "linux-aarch64": "any",
@@ -1523,7 +1523,7 @@
   {
    "rank": 557,
    "name": "claude-agent-sdk",
-   "version": "0.2.198",
+   "version": "0.2.199",
    "results": {
     "linux-x86_64": "any",
     "linux-aarch64": "any",
