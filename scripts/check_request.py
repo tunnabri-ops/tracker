@@ -64,6 +64,7 @@ ACTION_REF = "wheelgap/wheelgap@v0.19.0"
 DEFAULT_PYTHON = "3.15"
 DEFAULT_TARGETS = ("linux-x86_64", "linux-aarch64", "musl-x86_64", "win-amd64")
 MAX_TARGETS = 8
+MAX_EXTRAS = 5
 MAX_PASTE = 60_000  # characters; an issue body holds 65,536
 MAX_BODY = 50_000  # wheelgap's answer in a comment; the rest stays well under GitHub's 65,536
 TIMEOUT = 300  # seconds for one wheelgap run
@@ -71,6 +72,7 @@ TIMEOUT = 300  # seconds for one wheelgap run
 # The form's field labels, as .github/ISSUE_TEMPLATE/check-my-project.yml has them.
 FIELDS = {
     "GitHub repository": "repo",
+    "Extras": "extras",
     "Or paste requirements": "requirements",
     "Or paste an install log": "log",
     "Python": "python",
@@ -85,6 +87,7 @@ GITHUB_URL_RE = re.compile(
 )
 PYTHON_RE = re.compile(r"3\.\d{1,2}t?")
 TARGET_RE = re.compile(r"[a-z0-9_]+(?:[-/][a-z0-9_]+){0,3}")
+EXTRA_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 MENTION_RE = re.compile(r"@(?=[A-Za-z0-9])")
 # owner/repo#123, which would put a "mentioned this" line on another project's issue.
 XREF_RE = re.compile(r"([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)#(?=\d)")
@@ -192,6 +195,18 @@ def parse_targets(text: str | None) -> list[str]:
     return list(dict.fromkeys(names))
 
 
+def parse_extras(text: str | None) -> list[str]:
+    if not text:
+        return []
+    names = [t for t in re.split(r"[\s,]+", text.strip().strip("`")) if t]
+    if len(names) > MAX_EXTRAS:
+        raise RequestError(f"Give at most {MAX_EXTRAS} extras.")
+    for name in names:
+        if not EXTRA_RE.fullmatch(name):
+            raise RequestError("Extras should be names like `full` or `dev,test`.")
+    return list(dict.fromkeys(names))
+
+
 def check_requirements(text: str) -> str:
     """The pasted requirements, rebuilt from their requirement lines alone. RequestError for anything else."""
     if len(text) > MAX_PASTE:
@@ -217,7 +232,7 @@ def check_requirements(text: str) -> str:
 
 
 def plan(fields: dict[str, str]) -> dict:
-    """What to run: {"kind": "repo"|"requirements"|"log", "value", "python", "targets"}. RequestError if unusable."""
+    """What to run: {"kind": "repo"|"requirements"|"log", "value", "python", "targets", "extras", "extras_ignored"}. RequestError if unusable."""
     given = [k for k in ("repo", "requirements", "log") if fields.get(k)]
     if not given:
         raise RequestError("Give a GitHub repository, or paste requirements or an install log.")
@@ -231,15 +246,19 @@ def plan(fields: dict[str, str]) -> dict:
         value = check_requirements(value)
     elif len(value) > MAX_PASTE:
         raise RequestError(f"The pasted log is longer than {MAX_PASTE:,} characters. Paste the part from the install.")
+    extras = parse_extras(fields.get("extras"))
     return {"kind": kind, "value": value, "python": parse_python(fields.get("python")),
-            "targets": parse_targets(fields.get("targets"))}
+            "targets": parse_targets(fields.get("targets")),
+            "extras": extras if kind == "repo" else [],
+            "extras_ignored": extras if kind != "repo" else []}
 
 
 def wheelgap_args(p: dict, path: Path | None) -> list[str]:
     """wheelgap's arguments (after the program) for a plan; `path` is where a pasted file was written."""
     common = ["-p", p["python"], "-t", ",".join(p["targets"]), "--markdown", "--fix"]
     if p["kind"] == "repo":
-        return ["gh:" + p["value"], *common]
+        extra = ["--extra", ",".join(p["extras"])] if p.get("extras") else []
+        return ["gh:" + p["value"], *common, *extra]
     if p["kind"] == "requirements":
         return [str(path), *common]
     return ["--from-log", str(path), *common]
@@ -334,6 +353,8 @@ def wheelgap_notes(err: str) -> str:
 
 def describe(p: dict) -> str:
     what = {"repo": f"`{p['value']}`", "requirements": "the pasted requirements", "log": "the pasted install log"}
+    if p["kind"] == "repo" and p.get("extras"):
+        what["repo"] = f"`{p['value']}` with extras `{','.join(p['extras'])}`"
     return f"{what[p['kind']]} on Python {p['python']} for {', '.join(p['targets'])}"
 
 
@@ -346,7 +367,8 @@ def checked_source(markdown: str) -> str | None:
 def run_yourself(p: dict) -> str:
     targets = ",".join(p["targets"])
     if p["kind"] == "repo":
-        return f"{RUN_YOURSELF} gh:{p['value']} -p {p['python']} -t {targets} --fix"
+        extra = f" --extra {','.join(p['extras'])}" if p.get("extras") else ""
+        return f"{RUN_YOURSELF} gh:{p['value']} -p {p['python']} -t {targets}{extra} --fix"
     if p["kind"] == "requirements":
         return f"{RUN_YOURSELF} requirements.txt -p {p['python']} -t {targets} --fix"
     return f"pip install -r requirements.txt 2>&1 | {RUN_YOURSELF} --from-log - -p {p['python']} -t {targets} --fix"
@@ -360,7 +382,7 @@ def action_snippet(p: dict, source: str | None) -> str | None:
         "```yaml\n"
         f"- uses: {ACTION_REF}\n"
         "  with:\n"
-        f"    args: {source} -p {p['python']} -t {','.join(p['targets'])}\n"
+        f"    args: {source} -p {p['python']} -t {','.join(p['targets'])}" + (f" --extra {','.join(p['extras'])}" if p.get("extras") else "") + "\n"
         "```"
     )
 
@@ -501,7 +523,10 @@ def reply_for_result(p: dict, code: int, out: str, err: str, request: str | None
                 state_line = ""
         parts = [head + ("\n" + state_line if state_line else "")]
         body = _cut(quiet_mentions(out.strip()), MAX_BODY - len(state_line))  # quieted first: it adds characters
-        parts.append(f"On {today} I checked {describe(p)}.")
+        parts.append(f"On {today} I checked {describe(p)}."
+        if p.get("extras_ignored"):
+            parts.append("Extras are only used for repository requests, so "
+                         f"`{','.join(p['extras_ignored'])}` was ignored.")
         parts.append(body)
         notes = wheelgap_notes(err)
         if notes:
@@ -526,6 +551,9 @@ def reply_for_result(p: dict, code: int, out: str, err: str, request: str | None
             parts.append("It reads the install's own lines: pip's or uv's output from the `pip install` or "
                          "`uv sync` step, including where it built packages and the line saying it finished. A log "
                          "longer than an issue allows can be cut down to that step.")
+        if p.get("extras"):
+            parts.append("If one of those extras isn't defined by the project, wheelgap can't check it: "
+                         "open a new request with the extra's name as the project defines it, or without it.")
         parts.append("If that's a problem with the request, open a new one with it fixed (a request that ends in an "
                      "error doesn't count toward the day's limit). If it looks like a wheelgap bug, reply here.")
     parts.append(FOOTER)
