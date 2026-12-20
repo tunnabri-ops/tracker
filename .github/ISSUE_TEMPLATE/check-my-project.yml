@@ -13,6 +13,12 @@ body:
       label: GitHub repository
       description: "`OWNER/NAME`, `OWNER/NAME@BRANCH` or a github.com link. Public repositories only."
       placeholder: psf/requests
+  - type: input
+    id: extras
+    attributes:
+      label: Extras
+      description: "Optional, repository requests only: comma-separated, e.g. `full` or `dev,test`. At most 5."
+      placeholder: full
   - type: textarea
     id: requirements
     attributes:
