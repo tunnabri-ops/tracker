@@ -523,7 +523,7 @@ def reply_for_result(p: dict, code: int, out: str, err: str, request: str | None
                 state_line = ""
         parts = [head + ("\n" + state_line if state_line else "")]
         body = _cut(quiet_mentions(out.strip()), MAX_BODY - len(state_line))  # quieted first: it adds characters
-        parts.append(f"On {today} I checked {describe(p)}."
+        parts.append(f"On {today} I checked {describe(p)}.")
         if p.get("extras_ignored"):
             parts.append("Extras are only used for repository requests, so "
                          f"`{','.join(p['extras_ignored'])}` was ignored.")
