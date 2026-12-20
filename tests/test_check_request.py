@@ -12,7 +12,7 @@ from scripts import check_request as cr
 ZWSP = chr(0x200B)
 
 
-def form(repo=None, requirements=None, log=None, python="3.15", targets="linux-x86_64, win-amd64", blocked=None):
+def form(repo=None, extras=None, requirements=None, log=None, python="3.15", targets="linux-x86_64, win-amd64", blocked=None):
     """An issue body as GitHub renders the form."""
 
     def field(label, value, fenced=False):
@@ -24,6 +24,7 @@ def form(repo=None, requirements=None, log=None, python="3.15", targets="linux-x
 
     return "\n\n".join([
         field("GitHub repository", repo),
+        field("Extras", extras),
         field("Or paste requirements", requirements, fenced=True),
         field("Or paste an install log", log, fenced=True),
         field("Python", python),
@@ -124,7 +125,7 @@ def test_plan_needs_exactly_one_input():
     with pytest.raises(cr.RequestError, match="just one"):
         cr.plan(cr.parse_form(form(repo="psf/requests", log="error: x")))
     p = cr.plan(cr.parse_form(form(repo="psf/requests")))
-    assert p == {"kind": "repo", "value": "psf/requests", "python": "3.15", "targets": ["linux-x86_64", "win-amd64"]}
+    assert p == {"kind": "repo", "value": "psf/requests", "python": "3.15", "targets": ["linux-x86_64", "win-amd64"], "extras": [], "extras_ignored": []}
     assert cr.wheelgap_args(p, None) == [
         "gh:psf/requests", "-p", "3.15", "-t", "linux-x86_64,win-amd64", "--markdown", "--fix"]
 
@@ -132,6 +133,24 @@ def test_plan_needs_exactly_one_input():
 def test_wheelgap_args_for_pastes(tmp_path):
     log = cr.plan(cr.parse_form(form(log="Building crcmod==1.7")))
     assert cr.wheelgap_args(log, tmp_path / "install.log")[:2] == ["--from-log", str(tmp_path / "install.log")]
+
+
+def test_extras_field():
+    assert cr.parse_extras(None) == []
+    assert cr.parse_extras("full, dev,test full") == ["full", "dev", "test"]
+    for bad in ("full;rm", "-full", "a,b,c,d,e,f"):
+        with pytest.raises(cr.RequestError):
+            cr.parse_extras(bad)
+    p = cr.plan(cr.parse_form(form(repo="panodata/omniload", extras="full")))
+    assert p["extras"] == ["full"] and p["extras_ignored"] == []
+    assert cr.wheelgap_args(p, None)[-2:] == ["--extra", "full"]
+    assert "with extras `full`" in cr.describe(p)
+    assert "--extra full --fix" in cr.run_yourself(p)
+    assert "--extra full" in cr.action_snippet(p, "pyproject.toml")
+    q = cr.plan(cr.parse_form(form(requirements="crcmod==1.7", extras="full")))
+    assert q["extras"] == [] and q["extras_ignored"] == ["full"]
+    reply = cr.reply_for_result(q, 0, "wheelgap 0.19 · `requirements.txt` · 1 packages\n", "")
+    assert "was ignored" in reply
 
 
 def test_quiet_mentions_skips_code():
