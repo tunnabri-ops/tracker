@@ -456,7 +456,8 @@
     "CIBW_TEST_COMMAND"
    ],
    "skipped_env": [],
-   "workflow_note": null
+   "workflow_note": null,
+   "pr_state": "merged"
   },
   {
    "key": "freethreaded:fastuuid/fastuuid#70",

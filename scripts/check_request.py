@@ -62,6 +62,7 @@ WHEELGAP_FROM = f"git+https://github.com/wheelgap/wheelgap@{WHEELGAP_COMMIT}"
 RUN_YOURSELF = "uvx --from git+https://github.com/wheelgap/wheelgap wheelgap"
 ACTION_REF = "wheelgap/wheelgap@v0.19.0"
 DEFAULT_PYTHON = "3.15"
+MAX_PYTHONS = 3
 DEFAULT_TARGETS = ("linux-x86_64", "linux-aarch64", "musl-x86_64", "win-amd64")
 MAX_TARGETS = 8
 MAX_EXTRAS = 5
@@ -173,10 +174,15 @@ def parse_repo(text: str) -> str:
 
 
 def parse_python(text: str | None) -> str:
-    text = (text or DEFAULT_PYTHON).strip().strip("`")
-    if not PYTHON_RE.fullmatch(text):
-        raise RequestError("Python should be a version like `3.15` or `3.14t`.")
-    return text
+    """One version, or a comma-separated list of up to MAX_PYTHONS, as the comma-joined string `-p` takes."""
+    versions = [v.strip().strip("`") for v in (text or DEFAULT_PYTHON).split(",")]
+    versions = list(dict.fromkeys(versions))
+    if len(versions) > MAX_PYTHONS or not all(PYTHON_RE.fullmatch(v) for v in versions):
+        raise RequestError(
+            f"Python should be a version like `3.15` or `3.14t`, or a comma-separated list of up to "
+            f"{MAX_PYTHONS} of them, like `3.14, 3.15`."
+        )
+    return ",".join(versions)
 
 
 def parse_targets(text: str | None) -> list[str]:
@@ -198,7 +204,7 @@ def parse_targets(text: str | None) -> list[str]:
 def parse_extras(text: str | None) -> list[str]:
     if not text:
         return []
-    names = [t for t in re.split(r"[\s,]+", text.strip().strip("`")) if t]
+    names = list(dict.fromkeys(t for t in re.split(r"[\s,]+", text.strip().strip("`")) if t))
     if len(names) > MAX_EXTRAS:
         raise RequestError(f"Give at most {MAX_EXTRAS} extras.")
     for name in names:
@@ -257,7 +263,8 @@ def wheelgap_args(p: dict, path: Path | None) -> list[str]:
     """wheelgap's arguments (after the program) for a plan; `path` is where a pasted file was written."""
     common = ["-p", p["python"], "-t", ",".join(p["targets"]), "--markdown", "--fix"]
     if p["kind"] == "repo":
-        extra = ["--extra", ",".join(p["extras"])] if p.get("extras") else []
+        # wheelgap's --extra takes one name per flag (it doesn't split on commas).
+        extra = [a for e in p.get("extras") or [] for a in ("--extra", e)]
         return ["gh:" + p["value"], *common, *extra]
     if p["kind"] == "requirements":
         return [str(path), *common]
@@ -355,7 +362,7 @@ def describe(p: dict) -> str:
     what = {"repo": f"`{p['value']}`", "requirements": "the pasted requirements", "log": "the pasted install log"}
     if p["kind"] == "repo" and p.get("extras"):
         what["repo"] = f"`{p['value']}` with extras `{','.join(p['extras'])}`"
-    return f"{what[p['kind']]} on Python {p['python']} for {', '.join(p['targets'])}"
+    return f"{what[p['kind']]} on Python {p['python'].replace(',', ', ')} for {', '.join(p['targets'])}"
 
 
 def checked_source(markdown: str) -> str | None:
@@ -367,7 +374,7 @@ def checked_source(markdown: str) -> str | None:
 def run_yourself(p: dict) -> str:
     targets = ",".join(p["targets"])
     if p["kind"] == "repo":
-        extra = f" --extra {','.join(p['extras'])}" if p.get("extras") else ""
+        extra = "".join(f" --extra {e}" for e in p.get("extras") or [])
         return f"{RUN_YOURSELF} gh:{p['value']} -p {p['python']} -t {targets}{extra} --fix"
     if p["kind"] == "requirements":
         return f"{RUN_YOURSELF} requirements.txt -p {p['python']} -t {targets} --fix"
@@ -382,7 +389,7 @@ def action_snippet(p: dict, source: str | None) -> str | None:
         "```yaml\n"
         f"- uses: {ACTION_REF}\n"
         "  with:\n"
-        f"    args: {source} -p {p['python']} -t {','.join(p['targets'])}" + (f" --extra {','.join(p['extras'])}" if p.get("extras") else "") + "\n"
+        f"    args: {source} -p {p['python']} -t {','.join(p['targets'])}" + "".join(f" --extra {e}" for e in p.get("extras") or []) + "\n"
         "```"
     )
 
